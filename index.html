@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<bappy lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #282c34;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+  }
+  .calculator {
+    background: #1e2228;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px #000;
+    width: 280px;
+  }
+
+  .mega-title {
+    text-align: center;
+    font-size: 1.0em;
+    margin-bottom: 12px;
+    font-weight: 900;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    user-select: none;
+    background: linear-gradient(90deg, #00d8ff, #0082c8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 5px #00d8ff);
+    transition: color 0.3s ease;
+  }
+
+  .mega-title:hover {
+    color: #00ffff;
+    filter: drop-shadow(0 0 12px #00ffff);
+    cursor: default;
+  }
+
+  footer {
+    margin-top: 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1em;
+    user-select: none;
+    color: transparent;
+    background: linear-gradient(270deg, #00c6ff, #0072ff, #00d8ff, #005bb5);
+    background-size: 800% 800%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: gradientShift 8s ease infinite;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  footer a {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+    transition: color 0.3s ease;
+    cursor: pointer;
+  }
+
+  footer a:hover {
+    color: #00ffff;
+    text-decoration: underline;
+  }
+
+  @keyframes gradientShift {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .display {
+    background: #000;
+    color: #0f0;
+    font-size: 2em;
+    padding: 15px;
+    border-radius: 5px;
+    text-align: right;
+    margin-bottom: 20px;
+    user-select: none;
+    min-height: 50px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  button {
+    font-size: 1.3em;
+    padding: 15px 0;
+    border: none;
+    border-radius: 8px;
+    background: #3a3f47;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    user-select: none;
+  }
+  button.operator {
+    background: #ff9500;
+    color: white;
+  }
+  button:hover {
+    background: #575e6a;
+  }
+  button.operator:hover {
+    background: #ffa733;
+  }
+  button.zero {
+    grid-column: span 2;
+  }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <div class="mega-title">MegaBite</div>
+
+  <div id="display" class="display">0</div>
+
+  <div class="buttons">
+    <button onclick="press('7')">7</button>
+    <button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button>
+    <button class="operator" onclick="press('/')">÷</button>
+
+    <button onclick="press('4')">4</button>
+    <button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button>
+    <button class="operator" onclick="press('*')">×</button>
+
+    <button onclick="press('1')">1</button>
+    <button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button>
+    <button class="operator" onclick="press('-')">−</button>
+
+    <button class="zero" onclick="press('0')">0</button>
+    <button onclick="press('.')">.</button>
+    <button class="operator" onclick="press('+')">+</button>
+
+    <button style="grid-column: span 4; background: #d32f2f;" onclick="clearDisplay()">C</button>
+    <button style="grid-column: span 4; background: #4caf50;" onclick="calculateResult()">=</button>
+  </div>
+</div>
+
+<footer>Created by <a href="https://md-shabbirhossen-bappy.vercel.app/" target="_blank">@SH-Bappy</a></footer>
+
+<script>
+  let expression = '';
+
+  function press(char) {
+    if (char === '.') {
+      const parts = expression.split(/[\+\-\*\/]/);
+      if (parts[parts.length - 1].includes('.')) return;
+    }
+
+    if (expression === '' && ['+', '*', '/'].includes(char)) {
+      return;
+    }
+
+    if (['+', '-', '*', '/'].includes(char)) {
+      if (expression === '') return;
+      if (['+', '-', '*', '/'].includes(expression.slice(-1))) {
+        expression = expression.slice(0, -1);
+      }
+    }
+
+    expression += char;
+    updateDisplay();
+  }
+
+  function updateDisplay() {
+    const display = document.getElementById('display');
+    display.textContent = expression || '0';
+  }
+
+  function clearDisplay() {
+    expression = '';
+    updateDisplay();
+  }
+
+  function calculateResult() {
+    try {
+      let sanitizedExpr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+      let result = eval(sanitizedExpr);
+      if (result === undefined) {
+        expression = '';
+      } else {
+        result = +result.toFixed(8);
+        expression = String(result);
+      }
+    } catch (e) {
+      alert('Invalid Expression');
+      expression = '';
+    }
+    updateDisplay();
+  }
+</script>
+
+</body>
+</bappy>
